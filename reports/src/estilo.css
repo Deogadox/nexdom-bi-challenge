@@ -1,0 +1,33 @@
+@page { size: A4; margin: 14mm 15mm 13mm 15mm; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: "Inter", "Segoe UI", sans-serif; font-size: 8.6pt; line-height: 1.38; color: #06262D; margin: 0; }
+h1 { font-size: 16pt; margin: 0 0 1mm; color: #045F51; letter-spacing: -0.2px; }
+.sub { color: #5C5A63; font-size: 8.4pt; margin: 0 0 3mm; }
+h2 { font-size: 10.5pt; color: #045F51; margin: 3.2mm 0 1.2mm; padding-bottom: 0.6mm; border-bottom: 1.2px solid #E5E1E6; }
+h3 { font-size: 9pt; margin: 2.2mm 0 0.8mm; color: #06262D; }
+p { margin: 0 0 1.5mm; }
+ul { margin: 0 0 1.5mm; padding-left: 4.2mm; }
+li { margin: 0 0 0.6mm; }
+table { border-collapse: collapse; width: 100%; margin: 1mm 0 2mm; font-size: 7.9pt; }
+th { text-align: left; color: #045F51; font-weight: 600; border-bottom: 1px solid #B8B2BA; padding: 0.8mm 1.4mm; }
+td { border-bottom: 1px solid #ECEAED; padding: 0.7mm 1.4mm; vertical-align: top; }
+td.n, th.n { text-align: right; white-space: nowrap; }
+.tag { display: inline-block; font-size: 6.6pt; font-weight: 600; padding: 0 1.2mm; border-radius: 2mm; margin-right: 1mm; vertical-align: 1px; }
+.E { background: #E3F1EC; color: #045F51; }
+.S { background: #E6E4EE; color: #1F1645; }
+.H { background: #FFE9DD; color: #A3461A; }
+.R { background: #06262D; color: #FFFFFF; }
+.fig { margin: 1mm 0 2mm; }
+.fig img { width: 100%; display: block; }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; align-items: start; }
+.cap { font-size: 7.2pt; color: #5C5A63; margin-top: 0.6mm; }
+.box { background: #F4F2F5; border-left: 2.5px solid #045F51; padding: 1.6mm 2.4mm; margin: 1.5mm 0 2mm; }
+.flow { display: flex; gap: 1.4mm; align-items: stretch; margin: 1.5mm 0 2mm; font-size: 7.4pt; }
+.flow div { flex: 1; border: 1px solid #B8B2BA; border-radius: 1.5mm; padding: 1.2mm 1.6mm; background: #fff; }
+.flow div b { display: block; color: #045F51; font-size: 7.8pt; }
+.flow .arr { flex: 0 0 auto; border: none; padding: 0; align-self: center; color: #8A8590; background: none; }
+.quebra { break-before: page; }
+.nobreak { break-inside: avoid; }
+.rod { font-size: 7pt; color: #8A8590; margin-top: 2mm; }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 7.4pt; background: #F4F2F5; padding: 0 0.8mm; border-radius: 1mm; }

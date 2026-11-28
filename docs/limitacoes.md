@@ -27,4 +27,5 @@
 - Execução validada em uma instância local (SQL Server 2022 Developer). Não há agendamento configurado.
 - Os testes automatizados (`tests/`) cobrem leitura, parsing, fórmulas e geração de DDL, sem banco. A validação do banco
   é feita pelas procedures `usp_ODS_Validacao` e `usp_DW_Validacao` e pelos scripts de `sql/checks/`.
-- O dashboard Power BI está em montagem; relatório técnico e insights executivos ainda não foram produzidos.
+- O `.pbix` não é versionado; o dashboard está documentado em `powerbi/` e nos prints de `docs/img/dashboard/`.
+- A evolução temporal completa (A4) está no relatório técnico, não em uma página própria do dashboard.

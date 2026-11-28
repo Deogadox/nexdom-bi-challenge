@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Relatório técnico — Radar da Saúde Suplementar</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<h1>Radar da Saúde Suplementar — Relatório técnico</h1>
+<p class="sub">Desafio técnico NEXDOM Healthtech · Analista de BI Pleno · Felipe Rios Miranda · nov/2026 ·
+Repositório: github.com/Deogadox/nexdom-bi-challenge</p>
+
+<p><span class="tag E">Evidência</span> dado observado &nbsp; <span class="tag S">Estatística</span> resultado de teste
+&nbsp; <span class="tag H">Hipótese</span> interpretação não testável com estas bases &nbsp; <span class="tag R">Recomendação</span></p>
+
+<h2>1. Objetivo e contexto</h2>
+<p>Integrar três bases públicas da ANS — cadastro de operadoras (CADOP), Índice Geral de Reclamações (IGR, metodologia
+2023) e Taxa de Resolutividade (TR) — numa pipeline reproduzível e num modelo analítico que respondam: quem recebe
+mais reclamações em proporção ao porte; quem tem IGR alto e TR baixa; e se porte, volume de reclamações e
+resolução estão relacionados. Foram feitas as cinco análises obrigatórias (ranking combinado, correlações, outliers,
+evolução temporal e segmentos) e duas complementares (concentração e excesso de reclamações).</p>
+
+<h2>2. Fontes e coleta</h2>
+<table>
+<tr><th>Base (dados abertos ANS)</th><th>Granularidade</th><th>Período</th><th class="n">Linhas</th><th>Chave</th></tr>
+<tr><td>CADOP — operadoras ativas e canceladas</td><td>operadora</td><td>retrato atual</td><td class="n">1.101 + 3.085</td><td>registro ANS</td></tr>
+<tr><td>IGR — metodologia 2023</td><td>operadora × cobertura × mês</td><td>2015-01 a 2019-04 · 2021-05 a 2026-10</td><td class="n">130.155</td><td>registro + cobertura + competência</td></tr>
+<tr><td>TR — Taxa de Resolutividade</td><td>operadora × natureza × mês</td><td>2015-01 a 2019-10</td><td class="n">63.366</td><td>registro + natureza + competência</td></tr>
+</table>
+<p>A coleta (<code>src/extraction/download_ans.py</code>) baixa os arquivos do portal de dados abertos da ANS,
+preserva os originais, versiona cada download em <code>_history/</code> e registra URL, data e SHA-256 num manifesto.
+Os arquivos são CSV com <code>;</code>, vírgula decimal e UTF-8; o registro ANS é lido sempre como texto de 6 dígitos
+(zeros à esquerda). Os dicionários de dados e as notas técnicas oficiais foram baixados junto e definem as fórmulas
+usadas no projeto.</p>
+
+<h2>3. Arquitetura, tratamento e modelagem</h2>
+<div class="flow">
+  <div><b>Coleta · Python</b>download, manifesto SHA-256, logs</div><div class="arr">→</div>
+  <div><b>STG · Bronze</b>cópia fiel em NVARCHAR + controle de execução, arquivo e linha</div><div class="arr">→</div>
+  <div><b>ODS · Silver</b>stored procedures: tipos, domínios, duplicidades, rejeições</div><div class="arr">→</div>
+  <div><b>DW · Gold</b>modelo estrela, fatos com numerador e denominador</div><div class="arr">→</div>
+  <div><b>Estatística · Python</b>resultados publicados de volta no DW</div><div class="arr">→</div>
+  <div><b>Power BI</b>import do DW, 43 medidas DAX</div>
+</div>
+<p><b>Divisão de papéis.</b> Python coleta, carrega e calcula a estatística; o SQL Server concentra todo o tratamento e a
+integração (SQL Server 2022, schemas <code>STG</code>, <code>ODS</code>, <code>DW</code> e <code>CTL</code>). Nenhuma regra de
+tratamento é duplicada entre as duas linguagens. A orquestração é feita por <code>dbo.usp_Pipeline_ANS</code>, que executa
+ODS → validação → DW → validação e grava cada etapa em <code>CTL.Execucao</code> e <code>CTL.LogEtapa</code>; um script
+PowerShell (<code>run_local.ps1</code>) reproduz o projeto do zero. Não há agendamento configurado.</p>
+<p><b>STG.</b> Carga transacional com conferência de contagem; um arquivo com SHA-256 igual ao já carregado é ignorado, o que
+torna a reexecução segura. Mudança de layout interrompe a carga.</p>
+<p><b>ODS.</b> Duas severidades, registradas em <code>CTL.Rejeicao</code> com regra e valor original: <b>ERRO</b> (a linha
+não segue) e <b>ALERTA</b> (segue com flag). Exemplos: registro ANS inválido (erro); registro sem cadastro (alerta);
+duplicidade com métricas iguais (alerta, mantém uma) ou conflitantes (erro, sem critério seguro de escolha); IGR
+publicado diferente do recalculado além da tolerância de arredondamento (alerta). Nenhuma exclusão é silenciosa:
+<code>usp_ODS_Validacao</code> exige <i>linhas STG = linhas ODS + descartadas</i> e interrompe o pipeline se falhar.</p>
+<p><b>DW.</b> Seis dimensões (Operadora, Segmento, Tempo, Cobertura, Natureza, Porte; SCD tipo 1 por <code>MERGE</code>) e
+dois fatos separados, porque os grãos diferem: <code>FatoIGR</code> (operadora × cobertura × mês) e <code>FatoTR</code>
+(operadora × natureza × mês). Não há relação direta entre os fatos; eles se cruzam pelas dimensões compartilhadas. Os
+fatos guardam <b>numerador e denominador</b>, nunca a taxa pronta: toda taxa é recalculada como soma ÷ soma no nível
+pedido, evitando médias de taxas.</p>
+
+<table class="nobreak">
+<tr><th>Validação (execução 7)</th><th class="n">Origem</th><th class="n">Destino</th><th>Resultado</th></tr>
+<tr><td>Reconciliação STG → ODS — IGR (19 duplicidades descartadas e registradas)</td><td class="n">130.155</td><td class="n">130.136</td><td>OK</td></tr>
+<tr><td>Reconciliação STG → ODS — TR · Organizações</td><td class="n">63.366 · 4.186</td><td class="n">63.366 · 4.186</td><td>OK</td></tr>
+<tr><td>Soma de reclamações ODS → DW</td><td class="n">2.035.422</td><td class="n">2.035.422</td><td>OK</td></tr>
+<tr><td>Soma de beneficiários ODS → DW</td><td class="n">9.126.310.967</td><td class="n">9.126.310.967</td><td>OK</td></tr>
+<tr><td>Numerador · denominador da TR ODS → DW</td><td class="n">814.662 · 947.360</td><td class="n">814.662 · 947.360</td><td>OK</td></tr>
+<tr><td>Registros de IGR e TR com cadastro encontrado</td><td class="n">1.417 · 1.210</td><td class="n">1.417 · 1.210</td><td>100%</td></tr>
+</table>
+<p><b>Desempenho.</b> A procedure ODS do IGR chegou a levar 368 s. O Query Store mostrou tempo decorrido muito maior que o de
+CPU, e as esperas eram <code>RESOURCE_SEMAPHORE</code> (fila por concessão de memória). Com colunas explícitas,
+pré-filtragem, <code>MAX_GRANT_PERCENT</code> e ajuste de memória da instância, o pipeline completo passou a rodar em cerca
+de 30 s.</p>
+
+<h2>4. Indicadores e metodologia estatística</h2>
+<ul>
+<li><b>IGR</b> = reclamações ÷ beneficiários × 100 mil (maior = pior). <b>TR</b> = demandas resolvidas na mediação
+(inativa, não procedente ou reparação voluntária) ÷ demandas NIP classificadas (maior = melhor). A natureza "Geral" já soma
+assistencial e não assistencial, então as três nunca são somadas juntas.</li>
+<li><b>Dois recortes</b>, porque a TR só existe até 2019-10 e o IGR tem uma lacuna (2019-05 a 2021-04) e uma quebra de nível
+entre a série congelada e a vigente: <b>R1</b> = mai/2018 a abr/2019 (último período de 12 meses com IGR e TR) e <b>R2</b> =
+nov/2025 a out/2026 (IGR atual). Nenhuma série artificial foi criada.</li>
+<li><b>Comparações sempre dentro da cobertura</b>: o IGR médico (52,3) é cerca de 50 vezes o odontológico (1,07).</li>
+<li><b>Elegibilidade</b> para rankings e outliers: 12 meses com dado e ≥ 5 mil beneficiários médios (mantém 99,5% dos
+beneficiários do médico); no R1, também ≥ 30 demandas NIP. Remove taxas instáveis de operadoras minúsculas.</li>
+<li><b>Índice combinado</b> (metodologia do projeto, não oficial): nota do IGR = 100 × (1 − percentil), nota da TR = 100 ×
+percentil, média 50/50. O percentil põe os dois indicadores na mesma escala e resiste a extremos.</li>
+<li><b>Correlação</b>: Spearman como principal (dados assimétricos, com extremos); Pearson como apoio, com log só nas
+variáveis assimétricas. <b>Outliers</b>: funil de Poisson com ajuste de sobredispersão (Spiegelhalter, 2005; limites de
+99,8%) combinado com IQR e z-score robusto dentro do segmento. Diferenças entre grupos: Kruskal-Wallis.</li>
+</ul>
+
+<h2>5. Resultados</h2>
+<p>Assistência médica, salvo indicação. Detalhamento e tabelas completas em <code>docs/resultados_analises.md</code> e
+<code>data/processed/analises/</code>.</p>
+
+<h3>Análise 1 — Ranking e índice combinado (R1 e R2)</h3>
+<ul>
+<li><span class="tag E">Evidência</span> R2, 511 operadoras elegíveis: piores IGR são AMPLA (1.188,6), SELECT (739,4) e
+BLUE COMPANY (694,7), todas de Medicina de Grupo. Três operadoras não tiveram nenhuma reclamação em 12 meses (CENIBRA,
+Hospital Cesar Leite, Mútua dos Magistrados).</li>
+<li><span class="tag E">Evidência</span> R1, 211 elegíveis: melhores no índice são Unimed de Londrina (96,8; IGR 4,0 e TR
+100%), Unimed de Cascavel (96,1) e Hapvida NotreDame São Paulo (92,9). Pior: MEDICAL BRASIL (0,7; IGR 246,1 e TR 16,6%).</li>
+<li><span class="tag S">Estatística</span> O ranking é estável aos pesos: Spearman 0,93 entre 50/50 e 30/70, e 0,92 entre
+50/50 e 70/30.</li>
+</ul>
+
+<div class="duo nobreak">
+ <div class="fig"><img src="../figures/rel_02_igr_tr.png"><div class="cap">Linhas tracejadas = medianas (IGR 13,8; TR 91,1%).
+ Quadrante crítico = IGR acima e TR abaixo da mediana.</div></div>
+ <div class="fig"><img src="../figures/rel_03_funil.png"><div class="cap">Limites de 99,8% ajustados por sobredispersão
+ (φ = 66). Os limites se estreitam com o porte. 3 operadoras com IGR 0 não aparecem na escala log.</div></div>
+</div>
+
+<h3>Análise 2 — Porte, IGR e TR (P2 e P3)</h3>
+<table class="nobreak">
+<tr><th>Par</th><th>Recorte</th><th class="n">N</th><th class="n">Spearman ρ</th><th class="n">p</th><th>Leitura</th></tr>
+<tr><td>Beneficiários × reclamações</td><td>R2</td><td class="n">605</td><td class="n">0,82</td><td class="n">&lt; 0,001</td><td>volume acompanha o porte</td></tr>
+<tr><td>Beneficiários × IGR</td><td>R2</td><td class="n">511</td><td class="n">0,30</td><td class="n">&lt; 0,001</td><td>hoje, maiores têm IGR um pouco maior</td></tr>
+<tr><td>Beneficiários × IGR</td><td>R1</td><td class="n">211</td><td class="n">−0,38</td><td class="n">&lt; 0,001</td><td>em 2018–19 era o inverso</td></tr>
+<tr><td>IGR × TR</td><td>R1</td><td class="n">211</td><td class="n">−0,12</td><td class="n">0,07</td><td>sem associação significativa</td></tr>
+<tr><td>Beneficiários × TR · Demandas × TR</td><td>R1</td><td class="n">211</td><td class="n">0,11 · −0,03</td><td class="n">0,13 · 0,71</td><td>porte não explica a resolução</td></tr>
+</table>
+<ul>
+<li><span class="tag S">Estatística</span> IGR mediano por porte (R2): Grande 35,5 · Médio 16,7 · Pequeno 15,2
+(Kruskal-Wallis H = 41,5; p &lt; 0,001). O porte explica o <b>volume</b> de reclamações, pouco a <b>taxa</b> e nada da
+<b>resolução</b>.</li>
+<li><span class="tag E">Evidência</span> <b>49 operadoras críticas</b> (23% das 211) têm IGR alto e TR baixa. A proporção é
+maior nas Seguradoras (4 de 9, 44%) e na Autogestão (30%), e menor nas Cooperativas (14%). Entre as grandes, SulAmérica,
+Hapvida NotreDame SP/RJ, Unimed Rio e Unimed CNU estavam no quadrante crítico.</li>
+<li><span class="tag S">Estatística</span> IGR e TR medem dimensões diferentes (ρ = −0,12): quase todas as operadoras
+resolvem entre 80% e 100%, seja qual for o IGR. Isso justifica olhar os dois juntos. O Pearson significativo (−0,33)
+vem de poucas operadoras na cauda com IGR muito alto e TR muito baixa.</li>
+<li><span class="tag H">Hipótese</span> A inversão de sinal entre porte e IGR (−0,38 → +0,30) pode refletir a mudança de
+metodologia, a entrada de reclamações pela NIP nas grandes ou a consolidação do mercado. Não é testável com estas bases.</li>
+</ul>
+
+<h3>Análise 3 — Outliers</h3>
+<ul>
+<li><span class="tag S">Estatística</span> Funil (R2): 26 operadoras acima e 11 abaixo do esperado. Sem o ajuste de
+sobredispersão (φ = 66), quase todas seriam outliers.</li>
+<li><span class="tag E">Evidência</span> <b>20 outliers consistentes para pior</b> (fora do funil e discrepantes no próprio
+segmento): SELECT (z 38,6; 8.094 reclamações contra 573 esperadas), AMPLA (36,1), BLUE COMPANY (16,9), GEAP (13,7),
+Unimed Oeste do Pará (13,2). Nenhum consistente para melhor: as 11 abaixo do funil são todas grandes (mediana de 217 mil
+beneficiários), porque só operadoras grandes acumulam evidência suficiente para serem "significativamente melhores".</li>
+</ul>
+
+<div class="nobreak"><h3>Análise 4 — Evolução temporal</h3>
+<div class="fig"><img src="../figures/rel_01_serie_igr.png"><div class="cap">Os níveis das duas séries não são
+comparáveis: as variações abaixo usam só a série vigente.</div></div></div>
+<ul>
+<li><span class="tag S">Estatística</span> Série vigente: tendência de alta (Spearman com o tempo ρ = 0,63; p &lt; 0,001).
+IGR jan–out: 2022 36,1 → 2023 53,4 (+48%) → 2024 59,3 (+11%) → 2025 50,6 (−15%) → 2026 55,7 (+10%). Nos últimos 12
+meses, o IGR do mercado foi de 53,86, alta de 7,4% em relação aos 12 meses anteriores.</li>
+<li><span class="tag E">Evidência</span> Por segmento (jan–out, 2022 → 2026): Autogestão 16,6 → 51,7 (3,1 vezes, a maior
+alta); Seguradoras com pico de 96,3 em 2024; Medicina de Grupo estável num patamar alto (54 a 66).</li>
+<li><span class="tag S">Estatística</span> A TR anual subiu de 76,8% (2015) para 91,3% (2019, jan–out), com tendência forte (ρ = 0,94). Não
+há dado de TR depois de 2019 para saber se a melhora continuou.</li>
+</ul>
+
+<div class="nobreak"><h3>Análise 5 — Segmentos</h3>
+<div class="duo">
+ <div>
+ <ul>
+ <li><span class="tag S">Estatística</span> Os segmentos diferem (Kruskal-Wallis H = 71,4; p &lt; 0,001). Seguradora tem o maior IGR
+ agregado (74,2) e mediano (63,7).</li>
+ <li><span class="tag E">Evidência</span> A visão do beneficiário (agregado) e a da operadora típica (mediana) divergem:
+ na Autogestão, 50,4 contra 13,1, porque poucas grandes (GEAP, Caixa, Postal Saúde, todas outliers) puxam o agregado.
+ O dashboard mostra as duas visões.</li>
+ <li><span class="tag E">Evidência</span> Na TR (R1), os segmentos são parecidos (89,6% a 91,5%): a diferença entre
+ eles está no IGR, não na resolução.</li>
+ </ul>
+ </div>
+ <div class="fig"><img src="../figures/rel_04_segmentos.png"></div>
+</div></div>
+
+<div class="nobreak"><h3>Análises complementares — concentração e excesso de reclamações</h3>
+<div class="duo">
+ <div>
+ <ul>
+ <li><span class="tag E">Evidência</span> 10 operadoras concentram 51% das reclamações (49 operadoras, 7%, chegam a 80%), e 3
+ segmentos somam 91%.</li>
+ <li><span class="tag E">Evidência</span> <b>Excesso</b> = reclamações observadas − esperadas se a operadora tivesse o IGR
+ do mercado. 96 operadoras ficam acima do esperado e somam 83.050 reclamações a mais; <b>as 15 maiores respondem por
+ 71%</b> (58.890). SulAmérica lidera (+10.400), embora seu IGR (88,7) esteja longe do pior: o impacto em volume e a taxa
+ contam histórias diferentes.</li>
+ </ul>
+ </div>
+ <div class="fig"><img src="../figures/rel_05_excesso.png"></div>
+</div></div>
+
+<h2>6. Dashboard</h2>
+<p>O Power BI importa só o DW (modelo estrela + tabelas de resultado estatístico e glossário). Todos os relacionamentos são
+1:* com filtro em direção única; as 43 medidas DAX calculam taxas como soma ÷ soma e foram conferidas contra valores
+calculados de forma independente em Python (ex.: IGR 53,86; 511 elegíveis; TR 90,22%). Páginas: <b>Visão Executiva</b>,
+<b>Impacto das Operadoras</b>, <b>IGR × Resolutividade</b>, <b>Porte e Outliers</b> e <b>Glossário</b>, que lê a tabela
+<code>DW.Glossario</code>, gerada a partir do mesmo catálogo que gera as medidas (testes garantem que não divergem).</p>
+
+<h2>7. Limitações</h2>
+<ul>
+<li>A TR termina em 2019-10 (a ANS passou a usar a TIR em 2025): não há resolutividade atual, e o cruzamento IGR × TR é de
+2018–19.</li>
+<li>Lacuna do IGR (2019-05 a 2021-04) e quebra de nível entre séries: tendência e variação só dentro da série vigente.</li>
+<li>Beneficiários são vínculos, não pessoas. O IGR mede volume relativo de reclamações, não gravidade. O IGR é recalculado
+retroativamente pela ANS (versão usada registrada no manifesto).</li>
+<li>CADOP é um retrato atual: a modalidade de operadoras canceladas é a última registrada (SCD tipo 1).</li>
+<li>O índice combinado e os quadrantes são relativos (comparam com a mediana do grupo), e não metas oficiais. Operadoras perto
+da linha podem mudar de quadrante com poucas demandas.</li>
+<li>Correlação não implica causalidade.</li>
+</ul>
+
+<h2>8. Considerações técnicas e próximos passos</h2>
+<ul>
+<li><b>Reprodutibilidade</b>: <code>run_local.ps1 -Etapas todas</code> recria do zero; 17 testes automatizados cobrem
+leitura, parsing, fórmulas e catálogo semântico. A validação do banco é feita pelas procedures de validação.</li>
+<li><b>Próximos passos</b>: agendar a pipeline (SQL Server Agent) com detecção de arquivo novo pelo SHA-256; testes de
+integração com o banco; incorporar a TIR (sucessora da TR) para ter resolutividade atual; incluir dados de NIP por assunto
+para analisar a natureza das reclamações.</li>
+</ul>
+<p class="rod">Fontes: ANS — Dados Abertos (CADOP, IGR metodologia 2023, TR), dados coletados em nov/2026. Código e evidências
+de execução no repositório.</p>
+
+</body>
+</html>

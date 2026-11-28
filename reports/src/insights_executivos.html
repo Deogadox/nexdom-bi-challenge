@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Insights executivos — Radar da Saúde Suplementar</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+ body { font-size: 8.5pt; }
+ .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm; margin: 1mm 0 2.5mm; }
+ .kpi { background: #F4F2F5; border-radius: 1.5mm; padding: 1.6mm 2.2mm; }
+ .kpi b { display: block; font-size: 13pt; color: #045F51; line-height: 1.15; }
+ .kpi.alerta b { color: #D45A1E; }
+ .kpi span { font-size: 7.1pt; color: #5C5A63; }
+ h2 { margin-top: 2.6mm; }
+</style>
+</head>
+<body>
+
+<h1>Radar da Saúde Suplementar — Insights executivos</h1>
+<p class="sub">Dados abertos da ANS (IGR, TR e cadastro de operadoras) · assistência médica · nov/2025 a out/2026, salvo
+indicação · Felipe Rios Miranda para NEXDOM Healthtech</p>
+
+<div class="kpis">
+ <div class="kpi alerta"><b>53,9</b><span>reclamações por 100 mil beneficiários (IGR do mercado), +7,4% em 12 meses</span></div>
+ <div class="kpi"><b>51%</b><span>das reclamações vêm de 10 operadoras; 3 segmentos somam 91%</span></div>
+ <div class="kpi alerta"><b>71%</b><span>das reclamações acima do esperado vêm de 15 operadoras</span></div>
+ <div class="kpi"><b>23%</b><span>das operadoras tinham IGR alto e TR baixa em 2018–19 (49 de 211)</span></div>
+</div>
+
+<h2>Principais descobertas</h2>
+<ul>
+<li><span class="tag E">Evidência</span> <b>As reclamações estão em alta.</b> IGR de jan–out: 36,1 em 2022 → 55,7 em 2026 (+54%).
+A Autogestão triplicou (16,6 → 51,7), e a Seguradora tem o maior IGR (74,2).</li>
+<li><span class="tag E">Evidência</span> <b>O problema é concentrado.</b> SulAmérica (+10.400), Bradesco Saúde, SELECT, Hapvida
+NotreDame SP/RJ e GEAP lideram as reclamações acima do que seria esperado para o porte de cada uma.</li>
+<li><span class="tag S">Estatística</span> <b>Taxa e volume são histórias diferentes.</b> A AMPLA tem o pior IGR do mercado
+(1.188,6), mas é a 6ª em excesso de reclamações; grandes operadoras com IGR moderado geram mais volume evitável. O porte
+explica o volume (ρ = 0,82), pouco a taxa (ρ = 0,30) e nada da resolução (ρ = 0,11, não significativo).</li>
+<li><span class="tag S">Estatística</span> <b>Reclamar mais não significa resolver menos</b> (IGR × TR: ρ = −0,12, não
+significativo). Os dois indicadores precisam ser acompanhados juntos.</li>
+<li><span class="tag E">Evidência</span> <b>Operadoras mais críticas:</b> 20 outliers estatísticos consistentes, liderados por
+SELECT, AMPLA, BLUE COMPANY e GEAP; no cruzamento IGR × TR (2018–19), MEDICAL BRASIL resolveu só 16,6% das demandas.</li>
+<li><span class="tag E">Evidência</span> <b>Segmentos:</b> pior desempenho em Seguradora e Medicina de Grupo (IGR 74,2 e 60,5, ambos
+acima do mercado); melhor em Cooperativa e Filantropia (35,5 e 34,2). A capacidade de resolver é parecida entre segmentos (89,6% a
+91,5%).</li>
+</ul>
+
+<h2>Hipóteses (não testáveis com estas bases)</h2>
+<ul>
+<li><span class="tag H">Hipótese</span> A relação entre porte e IGR inverteu (−0,38 em 2018–19, +0,30 hoje): consolidação do mercado,
+crescimento rápido de grandes grupos ou mudança de metodologia do IGR.</li>
+<li><span class="tag H">Hipótese</span> Problemas persistentes: SulAmérica e Hapvida NotreDame SP/RJ já estavam no quadrante crítico em
+2018–19 e hoje lideram o excesso de reclamações.</li>
+</ul>
+
+<h2>Recomendações para o mercado e oportunidades para a NEXDOM</h2>
+<ul>
+<li><span class="tag R">Recomendação</span> <b>Priorizar por excesso de reclamações, não só por IGR.</b> Atuar nas 15 operadoras
+com maior excesso cobre 71% do volume evitável — é onde a melhoria de atendimento tem mais impacto para beneficiários.</li>
+<li><span class="tag R">Recomendação</span> <b>Monitoramento contínuo e preventivo</b>: o funil estatístico separa desvio real de
+oscilação de operadora pequena, e pode virar um alerta mensal automático a cada nova publicação da ANS (a pipeline já detecta
+arquivos novos pelo hash).</li>
+<li><span class="tag R">Recomendação</span> <b>Inteligência de mercado</b>: segmentos e operadoras com IGR em alta (Autogestão,
+Seguradoras) e grandes operadoras acima do esperado são candidatos naturais a soluções de gestão de atendimento, regulação e
+experiência do beneficiário. A priorização comercial deve ser validada com dados internos.</li>
+<li><span class="tag R">Recomendação</span> <b>Completar o diagnóstico</b> incorporando a TIR (sucessora da TR, publicada desde 2025)
+e os assuntos das NIP, para medir a resolução atual e entender <i>o que</i> gera as reclamações.</li>
+</ul>
+
+<p class="rod">Limitações: TR publicada só até out/2019; lacuna e mudança de metodologia no IGR (níveis das séries não comparáveis);
+beneficiários contados como vínculos; o IGR mede volume relativo, não gravidade; correlação não implica causalidade. O índice
+combinado e o excesso de reclamações são metodologias do projeto, não indicadores oficiais. Detalhes no relatório técnico.</p>
+
+</body>
+</html>

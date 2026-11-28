@@ -26,7 +26,7 @@ e como os segmentos se comparam.*
 | Publicação dos resultados estatísticos no DW | ✅ implementado e validado | `DW.AnaliseR2Operadora` (998), `DW.AnaliseR1Operadora` (742) e `DW.AnaliseCorrelacao` (7) |
 | Catálogo semântico: 43 medidas DAX + glossário | ✅ implementado e validado | fonte única → [`powerbi/medidas_uma_a_uma.md`](powerbi/medidas_uma_a_uma.md), [`medidas.dax`](powerbi/medidas.dax), `DW.Glossario` (55 termos), [`docs/glossario.md`](docs/glossario.md) |
 | Dashboard Power BI "Radar da Saúde Suplementar" | ✅ montado e conferido contra os valores esperados | capa + 5 páginas, prints em [`docs/img/dashboard/`](docs/img/dashboard/); evolução temporal completa (A4) fica no relatório técnico |
-| Relatório técnico (≤ 5 p.) e insights executivos (≤ 1 p.) | ⬜ planejado | — |
+| Relatório técnico (5 p.) e insights executivos (1 p.) | ✅ produzidos | [`reports/relatorio_tecnico.pdf`](reports/relatorio_tecnico.pdf), [`reports/insights_executivos.pdf`](reports/insights_executivos.pdf); fonte HTML em `reports/src/`, figuras por `python -m src.reports.figuras_relatorio` |
 | Agendamento (SQL Server Agent) e testes de integração com o banco | ⬜ planejado | — |
 
 ---
@@ -251,7 +251,7 @@ O `.pbix` não é versionado (contém dados importados); o modelo, as consultas,
 ---
 
 ## Próximos passos (planejados, não implementados)
-Relatório técnico (≤ 5 p.) e insights executivos (≤ 1 p.) · agendamento via SQL Server Agent ·
+Agendamento via SQL Server Agent ·
 testes automatizados de integração com o banco · preparação para a entrevista técnica.
 
 ---
