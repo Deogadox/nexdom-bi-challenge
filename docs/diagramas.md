@@ -15,8 +15,8 @@ flowchart LR
     classDef bronze fill:#f6e6d6,stroke:#a0622d,stroke-width:1.5px,color:#191919
     classDef silver fill:#eef0f3,stroke:#7d8691,stroke-width:1.5px,color:#191919
     classDef gold fill:#fbf1cf,stroke:#c79a00,stroke-width:1.5px,color:#191919
-    classDef ctl fill:#e8f1fc,stroke:#257de0,stroke-width:1.2px,color:#191919
-    classDef consumo fill:#ffffff,stroke:#257de0,stroke-width:1.2px,color:#191919
+    classDef ctl fill:#E3F1EC,stroke:#045F51,stroke-width:1.2px,color:#191919
+    classDef consumo fill:#ffffff,stroke:#045F51,stroke-width:1.2px,color:#191919
     classDef nota fill:#ffffff,stroke:#cfcfcf,stroke-width:1px,color:#666666
 
     subgraph SRC["Fontes oficiais — ANS"]
@@ -54,7 +54,7 @@ flowchart LR
         G0["<b>Objetivo</b><br/>modelo de negócio para BI e estatística"]:::gold
         G1["<b>Modelo estrela</b><br/>DimOperadora · DimSegmento · DimTempo<br/>DimCobertura · DimNatureza · DimPorte"]:::gold
         G2["<b>Fatos</b> (grãos diferentes, sem relação direta)<br/>FatoIGR: operadora × cobertura × mês<br/>FatoTR: operadora × natureza × mês"]:::gold
-        G3["<b>Resultados estatísticos</b><br/>AnaliseR2Operadora (IGR atual)<br/>AnaliseR1Operadora (IGR × TR)"]:::gold
+        G3["<b>Resultados estatísticos</b><br/>AnaliseR2Operadora (IGR atual)<br/>AnaliseR1Operadora (IGR × TR)<br/>AnaliseCorrelacao"]:::gold
         G4["<b>Regras</b> — usp_DW_* (T-SQL)<br/>MERGE nas dimensões (SCD 1) · numerador e denominador<br/>validação: contagens e somas ODS = DW"]:::gold
         G0 --- G1 --- G2 --- G3 --- G4
     end
@@ -92,8 +92,8 @@ Tabela de entradas, saídas e próxima etapa: [`diagrama_processo.md`](diagrama_
 
 ```mermaid
 flowchart TD
-    classDef ok fill:#e8f1fc,stroke:#257de0,stroke-width:1.5px,color:#191919
-    classDef parcial fill:#fff1e8,stroke:#f47230,stroke-width:1.5px,color:#191919
+    classDef ok fill:#E3F1EC,stroke:#045F51,stroke-width:1.5px,color:#191919
+    classDef parcial fill:#FFEDE3,stroke:#FF7F40,stroke-width:1.5px,color:#191919
     classDef plan fill:#f5f5f5,stroke:#9c9c9c,stroke-width:1.2px,stroke-dasharray:5 4,color:#666666
     classDef fonte fill:#ffffff,stroke:#191919,stroke-width:1px,color:#191919
     classDef dado fill:#ffffff,stroke:#9c9c9c,stroke-width:1px,color:#191919
@@ -150,20 +150,20 @@ flowchart TD
     end
     T3[("data/processed/dw/*.parquet")]:::dado
     T4[("data/processed/analises/*.csv · resultados.json<br/>reports/figures/*.png · docs/resultados_analises.md")]:::dado
-    T5[("DW.AnaliseR2Operadora (IGR atual)<br/>DW.AnaliseR1Operadora (IGR × TR)")]:::dado
+    T5[("DW.AnaliseR2Operadora (IGR atual)<br/>DW.AnaliseR1Operadora (IGR × TR)<br/>DW.AnaliseCorrelacao")]:::dado
 
     S12["<b>12 · python -m src.semantic.gerar</b><br/><b>+ sql/09_glossario.sql</b><br/>catálogo único → 43 medidas DAX + glossário<br/>testes garantem que não divergem"]:::ok
     T6[("powerbi/medidas.dax · docs/glossario.md<br/>DW.Glossario (43 medidas + 12 conceitos)")]:::dado
 
-    S11["<b>11 · Power BI Desktop</b> (montagem manual)<br/>conexão Import em localhost/ANS_BI · schema DW<br/>pronto: modelo, DAX e layout em powerbi/<br/>pendente: arquivo .pbix em construção"]:::parcial
+    S11["<b>11 · Power BI — Radar da Saúde Suplementar</b><br/>Import de localhost/ANS_BI · schema DW<br/>capa + 5 páginas · 43 medidas DAX<br/>valores conferidos com a análise em Python"]:::ok
+
+    S13["<b>13 · python -m src.reports.figuras_relatorio</b><br/>+ HTML → PDF (Chrome headless)<br/>relatório técnico (5 p.) · insights executivos (1 p.)"]:::ok
+    T7[("reports/relatorio_tecnico.pdf<br/>reports/insights_executivos.pdf")]:::dado
 
     subgraph PLAN["Planejado — ainda não desenvolvido"]
         direction LR
-        X1["Relatório técnico<br/>(máx. 5 páginas)"]:::plan
-        X2["Insights executivos<br/>(máx. 1 página)"]:::plan
         X3["Agendamento<br/>(SQL Server Agent)"]:::plan
         X4["Testes automatizados<br/>de integração com o banco"]:::plan
-        X5["Preparação para<br/>a entrevista"]:::plan
     end
 
     CHK["sql/checks/*.sql — evidências e diagnóstico<br/>stg/ods/dw_resumo · perf_* · em_execucao<br/>→ logs/*.txt · docs/evidencias/"]:::ok
@@ -180,7 +180,7 @@ flowchart TD
     T2 --> S11
     T5 --> S11
     S12 --> T6 --> S11
-    S11 --> PLAN
-    T4 -.-> X1
+    T4 --> S13 --> T7
+    S11 -.-> PLAN
     T2 -. auditoria .-> CHK
 ```

@@ -4,7 +4,7 @@ Fonte do diagrama: [`diagrama_processo.mmd`](diagrama_processo.mmd) (Mermaid). V
 `mermaid-cli`: [PNG](img/diagrama_processo.png) · [SVG](img/diagrama_processo.svg) · 🔍 [versão vetorial](diagramas.md).
 
 **Legenda de status:**
-- **azul** = implementado e validado com execução real;
+- **verde** = implementado e validado com execução real;
 - **laranja** = parcial;
 - **cinza tracejado** = planejado, ainda não desenvolvido.
 
@@ -46,13 +46,13 @@ powershell -ExecutionPolicy Bypass -File .\run_local.ps1 -Etapas todas
 | 7 | `EXEC dbo.usp_Pipeline_ANS` | Verifica a STG → `usp_ODS_Organizacoes` → `usp_ODS_IGR` → `usp_ODS_TR` → `usp_ODS_Validacao` → `usp_DW_Carga` (Dimensões, Fatos, Validação). Interrompe se a reconciliação falhar | `STG.*` | `ODS.Organizacoes`, `ODS.IGR`, `ODS.TR`, `DW.Dim*`, `DW.FatoIGR`, `DW.FatoTR`, `CTL.LogEtapa`, `CTL.Rejeicao` | 8 |
 | 8 | `python -m src.analysis.export_dw` | Exporta as dimensões e os fatos do DW para Parquet, conferindo as somas contra o banco | `DW.*` | `data/processed/dw/*.parquet`, `_manifest.json` | 9 |
 | 9 | `python -m src.analysis.analises` | Recortes R1 (IGR × TR, 2018–19) e R2 (IGR atual, 12 meses): ranking, índice combinado, funil de Poisson, IQR e z robusto, Spearman/Pearson, Kruskal-Wallis, séries, segmentos, concentração | `data/processed/dw/*.parquet` | `data/processed/analises/*.csv`, `resultados.json`, `reports/figures/*.png` | 10 |
-| 10 | `sql/08_create_analise_tables.sql` + `python -m src.analysis.publicar_analises` | Cria e carrega as tabelas de resultados estatísticos no DW | `data/processed/analises/*.csv` | `DW.AnaliseR2Operadora`, `DW.AnaliseR1Operadora` | 11 |
+| 10 | `sql/08_create_analise_tables.sql` + `python -m src.analysis.publicar_analises` | Cria e carrega as tabelas de resultados estatísticos no DW | `data/processed/analises/*.csv` | `DW.AnaliseR2Operadora`, `DW.AnaliseR1Operadora`, `DW.AnaliseCorrelacao` | 11 |
 | 12 | `python -m src.semantic.gerar` + `sql/09_glossario.sql` | Valida o catálogo (DAX × definições) e gera o arquivo de medidas, o glossário em Markdown e o script do glossário; carrega `DW.Glossario` | `src/semantic/catalogo.py`, `medidas_dax.json` | `powerbi/medidas.dax`, `docs/glossario.md`, `sql/09_glossario.sql`, `DW.Glossario` | 11 |
-| 11 | Power BI Desktop (**parcial**) | Conexão Import em `localhost`/`ANS_BI`; modelo, medidas e layout documentados em `powerbi/`; `.pbix` em montagem manual | `DW.*` | dashboard (em construção) | relatórios (planejado) |
+| 11 | Power BI Desktop | Conexão Import em `localhost`/`ANS_BI`; modelo, 43 medidas e layout em `powerbi/`; valores conferidos com a análise em Python | `DW.*` | dashboard "Radar da Saúde Suplementar" (capa + 5 páginas; prints em `docs/img/dashboard/`) | — |
+| 13 | `python -m src.reports.figuras_relatorio` + HTML → PDF | Figuras na paleta NEXDOM e PDFs gerados por Chrome headless | `data/processed/analises/*.csv`, `reports/src/*.html` | `reports/relatorio_tecnico.pdf`, `reports/insights_executivos.pdf` | — |
 
 **Fora do fluxo principal:** `sql/checks/*.sql` são consultas de evidência e diagnóstico
 (`stg_resumo`, `ods_resumo`, `dw_resumo`, `perf_procedures`, `perf_waits`, `em_execucao`). As saídas validadas estão
 versionadas em [`docs/evidencias/`](evidencias/).
 
-**Planejado (não desenvolvido):** relatório técnico, insights executivos, agendamento via SQL Server Agent, testes
-automatizados de integração com o banco e preparação para a entrevista.
+**Planejado (não desenvolvido):** agendamento via SQL Server Agent e testes automatizados de integração com o banco.

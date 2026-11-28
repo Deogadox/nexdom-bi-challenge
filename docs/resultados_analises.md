@@ -98,8 +98,15 @@ Três métodos, só entre as elegíveis:
 - R1: TR agregada parecida entre os segmentos (89,6% a 91,5%). A diferença entre segmentos está no IGR, não na TR.
 
 ## Análise adicional — Concentração
-**[E]** As 10 operadoras médicas com mais reclamações concentram **52%** das reclamações e **40,5%** dos beneficiários
+**[E]** As 10 operadoras médicas com mais reclamações concentram **51%** das reclamações do mercado (52% entre as elegíveis) e
+**40,5%** dos beneficiários das elegíveis
 (Bradesco, Hapvida NotreDame, SulAmérica, Hapvida, Amil, …). Monitorar poucas operadoras cobre metade do problema.
+
+## Análise adicional — Excesso de reclamações
+**[E]** Excesso = reclamações observadas − esperadas se a operadora tivesse o IGR do mercado (elegíveis, R2). 96 operadoras
+ficam acima do esperado e somam 83.050 reclamações a mais; as 15 maiores respondem por 58.890 (71%). Lideram SulAmérica
+(+10.400), Bradesco Saúde (+7.709), SELECT (+7.521), Hapvida NotreDame SP/RJ (+7.518) e GEAP (+5.611). A AMPLA, pior
+IGR do mercado, é a 6ª em excesso: taxa e volume contam histórias diferentes.
 
 ## Limitações principais
 TR indisponível após 2019-10 (substituída pela TIR em 2025). Lacuna do IGR de 2019-05 a 2021-04. Quebra de nível entre

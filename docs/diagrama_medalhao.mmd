@@ -46,7 +46,7 @@ flowchart LR
         G0["<b>Objetivo</b><br/>modelo de negócio para BI e estatística"]:::gold
         G1["<b>Modelo estrela</b><br/>DimOperadora · DimSegmento · DimTempo<br/>DimCobertura · DimNatureza · DimPorte"]:::gold
         G2["<b>Fatos</b> (grãos diferentes, sem relação direta)<br/>FatoIGR: operadora × cobertura × mês<br/>FatoTR: operadora × natureza × mês"]:::gold
-        G3["<b>Resultados estatísticos</b><br/>AnaliseR2Operadora (IGR atual)<br/>AnaliseR1Operadora (IGR × TR)"]:::gold
+        G3["<b>Resultados estatísticos</b><br/>AnaliseR2Operadora (IGR atual)<br/>AnaliseR1Operadora (IGR × TR)<br/>AnaliseCorrelacao"]:::gold
         G4["<b>Regras</b> — usp_DW_* (T-SQL)<br/>MERGE nas dimensões (SCD 1) · numerador e denominador<br/>validação: contagens e somas ODS = DW"]:::gold
         G0 --- G1 --- G2 --- G3 --- G4
     end

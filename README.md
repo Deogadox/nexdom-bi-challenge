@@ -2,14 +2,22 @@
 ### Saúde suplementar: integração de operadoras, IGR e Taxa de Resolutividade (ANS)
 
 Pipeline de dados completo, de **dados abertos da ANS** até um **modelo dimensional no SQL Server**, com **análises
-estatísticas** e insumos para um **dashboard Power BI**. O projeto integra três bases públicas com granularidades
+estatísticas**, **dashboard Power BI** e **relatórios**. O projeto integra três bases públicas com granularidades
 diferentes para responder: *quais operadoras têm mais reclamações proporcionalmente ao porte, quais combinam IGR alto e
 baixa resolutividade, como porte, reclamações e resolução se relacionam, quem é outlier, como os indicadores evoluíram
 e como os segmentos se comparam.*
 
+| Entregável | Onde |
+|---|---|
+| 📊 Dashboard **Radar da Saúde Suplementar** (Power BI) | [prints das páginas](docs/img/dashboard/) · modelo, consultas e medidas em [`powerbi/`](powerbi/) |
+| 📄 Relatório técnico (5 páginas) | [`reports/relatorio_tecnico.pdf`](reports/relatorio_tecnico.pdf) |
+| 💡 Insights executivos (1 página) | [`reports/insights_executivos.pdf`](reports/insights_executivos.pdf) |
+| ⚙️ Pipeline Python + SQL Server | [`src/`](src/) · [`sql/`](sql/) · ponto de entrada [`run_local.ps1`](run_local.ps1) |
+
 ![Diagrama do processo](docs/img/diagrama_processo.png)
 <sub>🔍 **Versão vetorial com zoom:** [`docs/diagramas.md`](docs/diagramas.md) · entradas e saídas de cada etapa:
-[`docs/diagrama_processo.md`](docs/diagrama_processo.md) · fonte [`.mmd`](docs/diagrama_processo.mmd) · [SVG](docs/img/diagrama_processo.svg)</sub>
+[`docs/diagrama_processo.md`](docs/diagrama_processo.md) · fonte [`.mmd`](docs/diagrama_processo.mmd) · [SVG](docs/img/diagrama_processo.svg)
+· renderização: `mmdc -c docs/mermaid_config.json -i docs/diagrama_processo.mmd -o docs/img/diagrama_processo.svg`</sub>
 
 ---
 
@@ -28,6 +36,24 @@ e como os segmentos se comparam.*
 | Dashboard Power BI "Radar da Saúde Suplementar" | ✅ montado e conferido contra os valores esperados | capa + 5 páginas, prints em [`docs/img/dashboard/`](docs/img/dashboard/); evolução temporal completa (A4) fica no relatório técnico |
 | Relatório técnico (5 p.) e insights executivos (1 p.) | ✅ produzidos | [`reports/relatorio_tecnico.pdf`](reports/relatorio_tecnico.pdf), [`reports/insights_executivos.pdf`](reports/insights_executivos.pdf); fonte HTML em `reports/src/`, figuras por `python -m src.reports.figuras_relatorio` |
 | Agendamento (SQL Server Agent) e testes de integração com o banco | ⬜ planejado | — |
+
+---
+
+## Dashboard — Radar da Saúde Suplementar
+
+| Página | Pergunta | Recorte |
+|---|---|---|
+| Visão Executiva | Como está o mercado e onde se concentram as reclamações? | nov/2025–out/2026 |
+| Impacto das Operadoras | Quem gera mais reclamações além do esperado para o porte? | nov/2025–out/2026 |
+| IGR × Resolutividade | Quem reclama mais resolve menos? Ranking combinado e quadrantes | mai/2018–abr/2019 |
+| Porte e Outliers | O porte explica? Correlações, funil de Poisson e outliers | atual (+ correlações R1) |
+| Glossário | Definições das 43 medidas e 12 conceitos (`DW.Glossario`) | — |
+
+![Visão Executiva](docs/img/dashboard/01_visao_executiva.png)
+
+Demais páginas: [Impacto](docs/img/dashboard/02_impacto_operadoras.png) · [IGR × TR](docs/img/dashboard/03_igr_x_resolutividade.png) ·
+[Porte e Outliers](docs/img/dashboard/04_porte_outliers.png) · [Glossário](docs/img/dashboard/05_glossario.png) · [Capa](docs/img/dashboard/00_capa.png).
+O `.pbix` não é versionado (contém dados importados); o modelo, as consultas, as medidas e o layout estão em [`powerbi/`](powerbi/).
 
 ---
 
@@ -98,13 +124,14 @@ nexdom-bi-challenge/
 │   ├── extraction/download_ans.py      # 1  coleta das bases oficiais
 │   ├── exploration/profile_raw.py      # 2  profiling (somente leitura)
 │   ├── loading/load_stg.py             # 5  carga STG (+ --emit-ddl gera sql/02)
-│   └── analysis/
-│       ├── export_dw.py                # 8  DW → Parquet
-│       ├── analises.py                 # 9  estatística e figuras
+│   ├── analysis/
+│   │   ├── export_dw.py                # 8  DW → Parquet
+│   │   ├── analises.py                 # 9  estatística e figuras
 │   │   └── publicar_analises.py        # 10 resultados → DW.Analise*
-│   └── semantic/                       # 12 catálogo único de medidas e conceitos
-│       ├── catalogo.py · medidas_dax.json
-│       └── gerar.py                    #    → powerbi/medidas*.{dax,md} · sql/09_glossario.sql · docs/glossario.md
+│   ├── semantic/                       # 12 catálogo único de medidas e conceitos
+│   │   ├── catalogo.py · medidas_dax.json
+│   │   └── gerar.py                    #    → powerbi/medidas*.{dax,md} · sql/09_glossario.sql · docs/glossario.md
+│   └── reports/figuras_relatorio.py    # 13 figuras do relatório (paleta NEXDOM)
 ├── sql/
 │   ├── 01_create_schemas.sql … 09_glossario.sql   # estrutura, procedures, orquestração e glossário
 │   ├── checks/                   # consultas de evidência e diagnóstico (não fazem parte do pipeline)
@@ -112,10 +139,12 @@ nexdom-bi-challenge/
 ├── powerbi/                      # modelo, medidas DAX (medidas.dax), layout e tema do dashboard
 ├── docs/                         # arquitetura, regras, achados, resultados, desempenho, limitações, diagrama
 │   ├── evidencias/               # saídas reais das execuções (STG, ODS, DW, desempenho)
-│   └── img/                      # diagrama renderizado (PNG/SVG)
+│   └── img/                      # diagramas (PNG/SVG) e prints do dashboard
 ├── data/                         # raw/ e processed/ NÃO versionados (ver data/README.md)
 │   └── processed/analises/       # exceção versionada: tabelas de resultados (agregadas)
-├── reports/figures/              # 5 figuras das análises
+├── reports/                      # relatorio_tecnico.pdf · insights_executivos.pdf
+│   ├── src/                      # fonte HTML/CSS dos PDFs
+│   └── figures/                  # figuras das análises e do relatório
 └── tests/                        # testes de leitura, parsing, fórmulas e DDL (sem banco)
 ```
 
@@ -173,9 +202,10 @@ ordem; no `sqlcmd`, use `-I` (QUOTED_IDENTIFIER) e `-f 65001` (UTF-8).
 | 7 | `sqlcmd -S localhost -E -b -I -d ANS_BI -Q "EXEC dbo.usp_Pipeline_ANS"` | STG → ODS → validação → DW → validação | `ODS.*`, `DW.*`, `CTL.LogEtapa`, `CTL.Rejeicao` |
 | 8 | `python -m src.analysis.export_dw` | DW → Parquet com somas de controle | `data/processed/dw/` |
 | 9 | `python -m src.analysis.analises` | estatística e figuras | `data/processed/analises/`, `reports/figures/` |
-| 10 | `sqlcmd … -i sql\08_create_analise_tables.sql` + `python -m src.analysis.publicar_analises` | publica os resultados no DW | `DW.AnaliseR2Operadora`, `DW.AnaliseR1Operadora` |
+| 10 | `sqlcmd … -i sql\08_create_analise_tables.sql` + `python -m src.analysis.publicar_analises` | publica os resultados no DW | `DW.AnaliseR2Operadora`, `DW.AnaliseR1Operadora`, `DW.AnaliseCorrelacao` |
 | 11 | Power BI Desktop → SQL Server `localhost` / `ANS_BI` (Importar) | dashboard | ver [`powerbi/README.md`](powerbi/README.md) |
 | 12 | `python -m src.semantic.gerar` + `sqlcmd … -i sql\09_glossario.sql` | gera medidas e glossário do catálogo; carrega o glossário | `powerbi/medidas.dax`, `docs/glossario.md`, `DW.Glossario` |
+| 13 | `python -m src.reports.figuras_relatorio` + Chrome headless | figuras e PDFs dos relatórios (ver [`reports/src/`](reports/src/README.md)) | `reports/*.pdf` |
 
 Os scripts Python também rodam pelo botão *Run* do VS Code. Todos os `.sql` são idempotentes: criam apenas o que não
 existe, e as procedures reconstroem seus alvos.
@@ -213,7 +243,8 @@ Detalhes, testes estatísticos e ressalvas em [`docs/resultados_analises.md`](do
 - **20 outliers críticos** no IGR atual (funil de Poisson com ajuste de sobredispersão + discrepância no próprio segmento).
 - **49 operadoras médico-hospitalares críticas** em IGR × TR (2018–19). Índice combinado estável a mudanças de peso (ρ ≥ 0,92).
 - IGR × TR: associação monotônica não significativa (ρ = −0,12; p = 0,07). Os indicadores medem dimensões diferentes.
-- As 10 operadoras com mais reclamações concentram 52% das reclamações (40,5% dos beneficiários).
+- **Concentração:** 10 operadoras concentram 51% das reclamações; **15 operadoras respondem por 71% das reclamações acima
+  do esperado** para o porte (SulAmérica lidera, com +10.400).
 
 ## Documentação
 | Documento | Conteúdo |
@@ -232,27 +263,11 @@ Detalhes, testes estatísticos e ressalvas em [`docs/resultados_analises.md`](do
 | [`sql/README.md`](sql/README.md) · [`data/README.md`](data/README.md) | scripts SQL e organização dos dados |
 | [`powerbi/`](powerbi/) | conexão, modelo, medidas DAX, layout e tema |
 
-## Dashboard — Radar da Saúde Suplementar
-
-| Página | Pergunta | Recorte |
-|---|---|---|
-| Visão Executiva | Como está o mercado e onde se concentram as reclamações? | nov/2025–out/2026 |
-| Impacto das Operadoras | Quem gera mais reclamações além do esperado para o porte? | nov/2025–out/2026 |
-| IGR × Resolutividade | Quem reclama mais resolve menos? Ranking combinado e quadrantes | mai/2018–abr/2019 |
-| Porte e Outliers | O porte explica? Correlações, funil de Poisson e outliers | atual (+ correlações R1) |
-| Glossário | Definições das 43 medidas e 12 conceitos (`DW.Glossario`) | — |
-
-![Visão Executiva](docs/img/dashboard/01_visao_executiva.png)
-
-Demais páginas: [Impacto](docs/img/dashboard/02_impacto_operadoras.png) · [IGR × TR](docs/img/dashboard/03_igr_x_resolutividade.png) ·
-[Porte e Outliers](docs/img/dashboard/04_porte_outliers.png) · [Glossário](docs/img/dashboard/05_glossario.png) · [Capa](docs/img/dashboard/00_capa.png).
-O `.pbix` não é versionado (contém dados importados); o modelo, as consultas, as medidas e o layout estão em [`powerbi/`](powerbi/).
-
 ---
 
 ## Próximos passos (planejados, não implementados)
-Agendamento via SQL Server Agent ·
-testes automatizados de integração com o banco · preparação para a entrevista técnica.
+Agendamento via SQL Server Agent · testes automatizados de integração com o banco · incorporação da TIR (sucessora da TR)
+para ter resolutividade atual · análise dos assuntos das NIP.
 
 ---
 **Autor:** Felipe Rios Miranda · [github.com/Deogadox](https://github.com/Deogadox) · Dados públicos da ANS.
