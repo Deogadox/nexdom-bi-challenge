@@ -1,0 +1,12 @@
+# Quebra de linha fixa (LF) para arquivos gerados pelos scripts, também no Windows:
+# evita que CSV/JSON regenerados apareçam como modificados só por CRLF.
+*.csv   text eol=lf
+*.json  text eol=lf
+*.sql   text eol=lf
+*.md    text eol=lf
+*.py    text eol=lf
+*.dax   text eol=lf
+*.ps1   text eol=crlf
+*.png   binary
+*.pdf   binary
+*.pbix  binary
