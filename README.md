@@ -23,9 +23,9 @@ e como os segmentos se comparam.*
 | ODS — tratamento por stored procedures | ✅ implementado e validado | reconciliação STG = ODS + descartadas ([`pipeline_ods.txt`](docs/evidencias/pipeline_ods.txt)) |
 | DW — modelo estrela + orquestração `usp_Pipeline_ANS` | ✅ implementado e validado | contagens e somas ODS = DW ([`pipeline_dw.txt`](docs/evidencias/pipeline_dw.txt)) |
 | Análises estatísticas (5 obrigatórias + concentração) | ✅ implementado e validado | [`docs/resultados_analises.md`](docs/resultados_analises.md), `reports/figures/` |
-| Publicação dos resultados estatísticos no DW | ✅ implementado e validado | `DW.AnaliseR2Operadora` (998) e `DW.AnaliseR1Operadora` (742) |
+| Publicação dos resultados estatísticos no DW | ✅ implementado e validado | `DW.AnaliseR2Operadora` (998), `DW.AnaliseR1Operadora` (742) e `DW.AnaliseCorrelacao` (7) |
 | Catálogo semântico: 43 medidas DAX + glossário | ✅ implementado e validado | fonte única → [`powerbi/medidas_uma_a_uma.md`](powerbi/medidas_uma_a_uma.md), [`medidas.dax`](powerbi/medidas.dax), `DW.Glossario` (55 termos), [`docs/glossario.md`](docs/glossario.md) |
-| Dashboard Power BI | 🟧 parcial | modelo, DAX e layout prontos em [`powerbi/`](powerbi/); o `.pbix` está sendo montado manualmente |
+| Dashboard Power BI "Radar da Saúde Suplementar" | ✅ montado e conferido contra os valores esperados | capa + 5 páginas, prints em [`docs/img/dashboard/`](docs/img/dashboard/); evolução temporal completa (A4) fica no relatório técnico |
 | Relatório técnico (≤ 5 p.) e insights executivos (≤ 1 p.) | ⬜ planejado | — |
 | Agendamento (SQL Server Agent) e testes de integração com o banco | ⬜ planejado | — |
 
@@ -232,8 +232,26 @@ Detalhes, testes estatísticos e ressalvas em [`docs/resultados_analises.md`](do
 | [`sql/README.md`](sql/README.md) · [`data/README.md`](data/README.md) | scripts SQL e organização dos dados |
 | [`powerbi/`](powerbi/) | conexão, modelo, medidas DAX, layout e tema |
 
+## Dashboard — Radar da Saúde Suplementar
+
+| Página | Pergunta | Recorte |
+|---|---|---|
+| Visão Executiva | Como está o mercado e onde se concentram as reclamações? | nov/2025–out/2026 |
+| Impacto das Operadoras | Quem gera mais reclamações além do esperado para o porte? | nov/2025–out/2026 |
+| IGR × Resolutividade | Quem reclama mais resolve menos? Ranking combinado e quadrantes | mai/2018–abr/2019 |
+| Porte e Outliers | O porte explica? Correlações, funil de Poisson e outliers | atual (+ correlações R1) |
+| Glossário | Definições das 43 medidas e 12 conceitos (`DW.Glossario`) | — |
+
+![Visão Executiva](docs/img/dashboard/01_visao_executiva.png)
+
+Demais páginas: [Impacto](docs/img/dashboard/02_impacto_operadoras.png) · [IGR × TR](docs/img/dashboard/03_igr_x_resolutividade.png) ·
+[Porte e Outliers](docs/img/dashboard/04_porte_outliers.png) · [Glossário](docs/img/dashboard/05_glossario.png) · [Capa](docs/img/dashboard/00_capa.png).
+O `.pbix` não é versionado (contém dados importados); o modelo, as consultas, as medidas e o layout estão em [`powerbi/`](powerbi/).
+
+---
+
 ## Próximos passos (planejados, não implementados)
-Concluir o `.pbix` · relatório técnico (≤ 5 p.) e insights executivos (≤ 1 p.) · agendamento via SQL Server Agent ·
+Relatório técnico (≤ 5 p.) e insights executivos (≤ 1 p.) · agendamento via SQL Server Agent ·
 testes automatizados de integração com o banco · preparação para a entrevista técnica.
 
 ---
