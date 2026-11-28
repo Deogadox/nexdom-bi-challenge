@@ -4,7 +4,7 @@ Arquivo: [`radar_saude_suplementar.pbix`](radar_saude_suplementar.pbix) · print
 
 ## Padrões visuais
 - Tela 16:9. Tema [`tema_nexdom.json`](tema_nexdom.json) (Exibir → Temas → Procurar temas); fundo e navegação lateral
-  desenhados no Figma.
+  desenhados no [Figma](https://www.figma.com/design/p82Z4uZ2fIKy7rx2heBovC/NEXDOM?node-id=0-1).
 - Cores da identidade NEXDOM: **verde Excelência `#045F51`** = série principal ou "melhor"; **laranja Impulso `#FF7F40`** =
   alerta ou "pior"; cinza `#8A8590` = referência (mercado, medianas); texto `#06262D`; fundo `#E5E1E6`.
   O par verde × laranja foi validado para daltonismo (ΔE 21,9); barras laranja levam rótulo de dados (contraste 2,5:1).
