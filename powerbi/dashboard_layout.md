@@ -9,6 +9,8 @@ Arquivo: [`radar_saude_suplementar.pbix`](radar_saude_suplementar.pbix) · print
   alerta ou "pior"; cinza `#8A8590` = referência (mercado, medianas); texto `#06262D`; fundo `#E5E1E6`.
   O par verde × laranja foi validado para daltonismo (ΔE 21,9); barras laranja levam rótulo de dados (contraste 2,5:1).
 - Nenhum gráfico com dois eixos y. Taxas sempre soma ÷ soma (medidas DAX), nunca média de taxas.
+- Nas páginas do recorte atual, as segmentações ficam num **painel de filtros recolhível**, aberto pelo ícone ⚙ no
+  cabeçalho (botão + indicador), para liberar espaço aos visuais.
 - Segmentação de **Cobertura** em seleção única (IGR médico e odontológico têm escalas ~50× diferentes).
 - Segmentação de **Data** só nas páginas do recorte atual. As páginas com janelas fixas (IGR × Resolutividade, Porte e
   Outliers) não a exibem, porque seus visuais não respondem a ela.
