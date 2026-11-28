@@ -9,7 +9,7 @@ e como os segmentos se comparam.*
 
 | Entregável | Onde |
 |---|---|
-| 📊 Dashboard **Radar da Saúde Suplementar** (Power BI) | [prints das páginas](docs/img/dashboard/) · modelo, consultas e medidas em [`powerbi/`](powerbi/) |
+| 📊 Dashboard **Radar da Saúde Suplementar** (Power BI) | [`powerbi/radar_saude_suplementar.pbix`](powerbi/radar_saude_suplementar.pbix) · [prints das páginas](docs/img/dashboard/) · documentação em [`powerbi/`](powerbi/) |
 | 📄 Relatório técnico (5 páginas) | [`reports/relatorio_tecnico.pdf`](reports/relatorio_tecnico.pdf) |
 | 💡 Insights executivos (1 página) | [`reports/insights_executivos.pdf`](reports/insights_executivos.pdf) |
 | ⚙️ Pipeline Python + SQL Server | [`src/`](src/) · [`sql/`](sql/) · ponto de entrada [`run_local.ps1`](run_local.ps1) |
@@ -53,7 +53,9 @@ e como os segmentos se comparam.*
 
 Demais páginas: [Impacto](docs/img/dashboard/02_impacto_operadoras.png) · [IGR × TR](docs/img/dashboard/03_igr_x_resolutividade.png) ·
 [Porte e Outliers](docs/img/dashboard/04_porte_outliers.png) · [Glossário](docs/img/dashboard/05_glossario.png) · [Capa](docs/img/dashboard/00_capa.png).
-O `.pbix` não é versionado (contém dados importados); o modelo, as consultas, as medidas e o layout estão em [`powerbi/`](powerbi/).
+**Arquivo do dashboard:** [`powerbi/radar_saude_suplementar.pbix`](powerbi/radar_saude_suplementar.pbix) (8,9 MB, modo Import, só dados
+públicos da ANS). Abre direto no Power BI Desktop com os dados embutidos; para atualizar, aponte a fonte para o seu SQL
+Server (`localhost` / `ANS_BI`). Modelo, consultas, medidas e layout documentados em [`powerbi/`](powerbi/).
 
 ---
 

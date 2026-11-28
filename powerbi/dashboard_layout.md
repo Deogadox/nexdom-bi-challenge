@@ -1,6 +1,6 @@
 # Layout do dashboard — Radar da Saúde Suplementar (versão entregue)
 
-Prints de todas as páginas: [`docs/img/dashboard/`](../docs/img/dashboard/).
+Arquivo: [`radar_saude_suplementar.pbix`](radar_saude_suplementar.pbix) · prints de todas as páginas: [`docs/img/dashboard/`](../docs/img/dashboard/).
 
 ## Padrões visuais
 - Tela 16:9. Tema [`tema_nexdom.json`](tema_nexdom.json) (Exibir → Temas → Procurar temas); fundo e navegação lateral
