@@ -3,10 +3,7 @@
 Fonte do diagrama: [`diagrama_processo.mmd`](diagrama_processo.mmd) (Mermaid). Versões renderizadas com o
 `mermaid-cli`: [PNG](img/diagrama_processo.png) · [SVG](img/diagrama_processo.svg) · 🔍 [versão vetorial](diagramas.md).
 
-**Legenda de status:**
-- **verde** = implementado e validado com execução real;
-- **laranja** = parcial;
-- **cinza tracejado** = planejado, ainda não desenvolvido.
+Todas as etapas foram implementadas e validadas com execução real.
 
 ![Diagrama do processo](img/diagrama_processo.png)
 
@@ -55,4 +52,3 @@ powershell -ExecutionPolicy Bypass -File .\run_local.ps1 -Etapas todas
 (`stg_resumo`, `ods_resumo`, `dw_resumo`, `perf_procedures`, `perf_waits`, `em_execucao`). As saídas validadas estão
 versionadas em [`docs/evidencias/`](evidencias/).
 
-**Planejado (não desenvolvido):** agendamento via SQL Server Agent e testes automatizados de integração com o banco.

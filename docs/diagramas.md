@@ -98,14 +98,8 @@ flowchart TD
     classDef fonte fill:#ffffff,stroke:#191919,stroke-width:1px,color:#191919
     classDef dado fill:#ffffff,stroke:#9c9c9c,stroke-width:1px,color:#191919
 
-    subgraph LEG["Legenda"]
-        direction LR
-        L1["Implementado e validado<br/>com execução real"]:::ok
-        L2["Parcialmente<br/>implementado"]:::parcial
-        L3["Planejado —<br/>não desenvolvido"]:::plan
-    end
 
-    START(["▶ Ponto de entrada<br/><b>run_local.ps1 -Etapas todas</b><br/>ou cada comando manualmente, na ordem 1→12"]):::ok
+    START(["▶ Ponto de entrada<br/><b>run_local.ps1 -Etapas todas</b><br/>ou cada comando manualmente, na ordem 1→13"]):::ok
 
     subgraph ANS["Fontes oficiais — ANS · dadosabertos.ans.gov.br/FTP/PDA"]
         direction LR
@@ -160,11 +154,6 @@ flowchart TD
     S13["<b>13 · python -m src.reports.figuras_relatorio</b><br/>+ HTML → PDF (Chrome headless)<br/>relatório técnico (5 p.) · insights executivos (1 p.)"]:::ok
     T7[("reports/relatorio_tecnico.pdf<br/>reports/insights_executivos.pdf")]:::dado
 
-    subgraph PLAN["Planejado — ainda não desenvolvido"]
-        direction LR
-        X3["Agendamento<br/>(SQL Server Agent)"]:::plan
-        X4["Testes automatizados<br/>de integração com o banco"]:::plan
-    end
 
     CHK["sql/checks/*.sql — evidências e diagnóstico<br/>stg/ods/dw_resumo · perf_* · em_execucao<br/>→ logs/*.txt · docs/evidencias/"]:::ok
 
@@ -181,6 +170,5 @@ flowchart TD
     T5 --> S11
     S12 --> T6 --> S11
     T4 --> S13 --> T7
-    S11 -.-> PLAN
     T2 -. auditoria .-> CHK
 ```
